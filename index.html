@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>India LCC Web Check-in Hub — SkyRoam [.NET MVC Preview]</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Cabinet+Grotesk:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+/* === IDENTICAL TO checkin.css === */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --white:#fff;--off:#F5F8FF;--surface:#EEF3FB;--border:#DDE6F4;
+  --text:#0C1829;--t2:#44546A;--t3:#8FA3BF;
+  --sky:#0EA5E9;--sky-d:#0284C7;--sky-l:#E0F2FE;
+  --mint:#10B981;--mint-l:#D1FAE5;
+  --amber:#F59E0B;--amber-l:#FEF3C7;--coral:#EF4444;
+  --fd:'Cabinet Grotesk',sans-serif;--fb:'Plus Jakarta Sans',sans-serif;
+  --rsm:10px;--rmd:14px;--rlg:20px;--rxl:28px;
+  --s1:0 2px 8px rgba(14,165,233,.06);--s2:0 6px 24px rgba(14,165,233,.11);--s3:0 16px 56px rgba(14,165,233,.16)
+}
+html{scroll-behavior:smooth}
+body{font-family:var(--fb);color:var(--text);background:var(--off);min-height:100vh;display:flex;flex-direction:column}
+.topbar{background:#fff;border-bottom:1px solid var(--border);height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 5%;position:sticky;top:0;z-index:300;box-shadow:var(--s1)}
+.logo{font-family:var(--fd);font-size:20px;font-weight:900;color:var(--text)}
+.logo em{font-style:normal;color:var(--sky)}
+.live-badge{display:flex;align-items:center;gap:6px;padding:5px 12px;background:var(--mint-l);border-radius:40px;font-size:12px;font-weight:700;color:#065F46}
+.ld{width:7px;height:7px;border-radius:50%;background:var(--mint);animation:blink 2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.hero{background:linear-gradient(135deg,#0C1829 0%,#0E3460 55%,#0EA5E9 100%);padding:36px 5% 32px;position:relative;overflow:hidden}
+.hero::before{content:'✈';position:absolute;right:5%;top:50%;transform:translateY(-50%);font-size:130px;opacity:.05;pointer-events:none}
+.hero-inner{max-width:680px;position:relative;z-index:1}
+.hero-eyebrow{display:inline-flex;align-items:center;gap:7px;padding:5px 14px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:40px;font-size:11px;font-weight:700;color:rgba(255,255,255,.8);text-transform:uppercase;letter-spacing:.08em;margin-bottom:14px}
+.hero h1{font-family:var(--fd);font-size:clamp(24px,4vw,40px);font-weight:900;color:#fff;letter-spacing:-1.5px;line-height:1.05;margin-bottom:8px}
+.grad{background:linear-gradient(90deg,#38BDF8,#34D399);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero p{font-size:14px;color:rgba(255,255,255,.6);line-height:1.6;max-width:500px;margin-bottom:16px}
+.tech-notice{display:flex;align-items:flex-start;gap:10px;padding:12px 16px;background:rgba(245,158,11,.15);border:1px solid rgba(245,158,11,.35);border-radius:var(--rmd);max-width:780px}
+.tech-notice svg{width:16px;height:16px;stroke:#FCD34D;stroke-width:2;fill:none;flex-shrink:0;margin-top:1px}
+.tech-notice p{font-size:12px;color:rgba(255,255,255,.75);line-height:1.6}
+.tech-notice strong{color:#FCD34D}
+.main-grid{flex:1;display:grid;grid-template-columns:272px 1fr;gap:22px;align-items:start;padding:28px 5% 60px;max-width:1240px;margin:0 auto;width:100%}
+.airline-panel{background:#fff;border-radius:var(--rxl);border:1.5px solid var(--border);box-shadow:var(--s2);overflow:hidden;position:sticky;top:68px}
+.ap-head{padding:16px 18px;border-bottom:1.5px solid var(--surface)}
+.ap-head h3{font-family:var(--fd);font-size:14px;font-weight:900;color:var(--text);margin-bottom:1px}
+.ap-head p{font-size:11px;color:var(--t3)}
+.airline-list{list-style:none;padding:8px}
+.airline-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:var(--rlg);cursor:pointer;transition:all .18s;border:1.5px solid transparent;margin-bottom:3px}
+.airline-item:last-child{margin-bottom:0}
+.airline-item:hover{background:var(--off);border-color:var(--border)}
+.ai-code{width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-size:11px;font-weight:900;color:#fff;text-align:center;line-height:1.15;flex-shrink:0;transition:transform .18s}
+.airline-item:hover .ai-code,.airline-item.active .ai-code{transform:scale(1.07)}
+.ai-info{flex:1;min-width:0}
+.ai-name{font-size:13px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ai-meta{font-size:10px;color:var(--t3);margin-top:1px}
+.ai-window{font-size:10px;font-weight:600;margin-top:3px}
+.ai-arr{color:var(--t3);font-size:14px;transition:all .18s;flex-shrink:0}
+.airline-item:hover .ai-arr,.airline-item.active .ai-arr{transform:translateX(2px);color:var(--sky)}
+.right-panel{display:flex;flex-direction:column;gap:16px}
+.airline-header{border-radius:var(--rxl);padding:24px 28px;display:flex;align-items:center;gap:18px;position:relative;overflow:hidden;transition:all .3s}
+.ahr-glyph{width:60px;height:60px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-size:14px;font-weight:900;color:#fff;text-align:center;line-height:1.2;flex-shrink:0;border:1.5px solid rgba(255,255,255,.2);box-shadow:0 6px 18px rgba(0,0,0,.18);background:rgba(255,255,255,.15)}
+.ahr-info h2{font-family:var(--fd);font-size:20px;font-weight:900;color:#fff;letter-spacing:-.5px;margin-bottom:3px}
+.ahr-info p{font-size:13px;color:rgba(255,255,255,.6)}
+.ahr-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.ahr-tag{padding:3px 10px;border-radius:40px;background:rgba(255,255,255,.12);font-size:11px;font-weight:700;color:#fff;border:1px solid rgba(255,255,255,.18)}
+.ahr-deco{position:absolute;right:-10px;top:50%;transform:translateY(-50%);font-size:80px;opacity:.07;pointer-events:none}
+.window-bar{display:flex;align-items:center;gap:10px;padding:11px 16px;background:var(--amber-l);border:1.5px solid rgba(245,158,11,.25);border-radius:var(--rmd)}
+.window-bar svg{width:15px;height:15px;stroke:var(--amber);stroke-width:2;fill:none;flex-shrink:0}
+.window-bar p{font-size:12px;color:#92400E;line-height:1.5}
+.window-bar strong{font-weight:700}
+.form-card{background:#fff;border-radius:var(--rxl);border:1.5px solid var(--border);box-shadow:var(--s2);overflow:hidden}
+.form-card-head{padding:20px 24px 0}
+.steps{display:flex;align-items:center;gap:5px;margin-bottom:20px}
+.stp{display:flex;align-items:center;gap:4px}
+.sn{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;border:2px solid var(--border);color:var(--t3);transition:all .25s;flex-shrink:0}
+.sl{font-size:11px;font-weight:600;color:var(--t3);white-space:nowrap}
+.sline{flex:1;height:1.5px;background:var(--border);border-radius:2px;min-width:12px}
+.stp.active .sn{background:var(--sky);border-color:var(--sky);color:#fff}
+.stp.active .sl{color:var(--sky)}
+.stp.done .sn{background:var(--mint);border-color:var(--mint);color:#fff}
+.stp.done .sl{color:var(--mint)}
+.sline.done{background:var(--mint)}
+.form-body{padding:0 24px 24px}
+.fb-title{font-family:var(--fd);font-size:17px;font-weight:900;color:var(--text);margin-bottom:2px;letter-spacing:-.3px}
+.fb-sub{font-size:12px;color:var(--t3);margin-bottom:20px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.fld{display:flex;flex-direction:column;gap:5px}
+.fld-label{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.1em;color:var(--t3)}
+.fw{position:relative}
+.fld-input{width:100%;background:var(--off);border:2px solid var(--border);border-radius:var(--rmd);padding:13px 44px 13px 16px;font-size:15px;font-weight:700;font-family:var(--fb);color:var(--text);outline:none;letter-spacing:.04em;transition:all .18s}
+.fld-input::placeholder{color:var(--t3);font-weight:400;font-size:13px;letter-spacing:0}
+.fld-input:focus{border-color:var(--sky);box-shadow:0 0 0 3px rgba(14,165,233,.1);background:#fff}
+.fld-input.ok{border-color:var(--mint);background:#fff}
+.fld-input.er{border-color:var(--coral);background:#fff}
+.fi{position:absolute;right:13px;top:50%;transform:translateY(-50%)}
+.fi svg{width:15px;height:15px;stroke:var(--t3);stroke-width:2;fill:none;display:block;transition:stroke .18s}
+.fld-input:focus~.fi svg{stroke:var(--sky)}
+.fld-input.ok~.fi svg{stroke:var(--mint)}
+.fld-input.er~.fi svg{stroke:var(--coral)}
+.fhint{font-size:11px;color:var(--t3);margin-top:3px}
+.fhint.ok{color:var(--mint)}
+.fhint.er{color:var(--coral)}
+.ppills{display:flex;gap:4px;flex-wrap:wrap;margin-top:5px}
+.pp{padding:2px 8px;background:var(--surface);border:1px solid var(--border);border-radius:40px;font-size:10px;font-weight:700;color:var(--t2);letter-spacing:.05em;cursor:pointer;transition:all .15s}
+.pp:hover{background:var(--sky-l);border-color:var(--sky);color:var(--sky-d)}
+.btn-go{width:100%;padding:15px;border:none;border-radius:var(--rmd);color:#fff;font-family:var(--fd);font-size:15px;font-weight:900;letter-spacing:-.2px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:all .22s;position:relative;overflow:hidden}
+.btn-go::before{content:'';position:absolute;inset:0;background:rgba(255,255,255,.08);opacity:0;transition:opacity .18s}
+.btn-go:hover::before{opacity:1}
+.btn-go:hover{transform:translateY(-2px)}
+.btn-go svg{width:16px;height:16px;stroke:#fff;stroke-width:2.5;fill:none}
+.disc{display:flex;gap:8px;padding:10px 14px;background:var(--surface);border-radius:var(--rmd);margin-top:10px}
+.disc svg{width:13px;height:13px;stroke:var(--t3);stroke-width:2;fill:none;flex-shrink:0;margin-top:1px}
+.disc p{font-size:11px;color:var(--t3);line-height:1.6}
+.disc a{color:var(--sky);font-weight:600;text-decoration:none}
+.info-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.ic-card{background:#fff;border:1.5px solid var(--border);border-radius:var(--rlg);padding:14px;display:flex;align-items:flex-start;gap:9px}
+.ic-em{font-size:20px;flex-shrink:0}
+.ic-card h4{font-size:12px;font-weight:700;color:var(--text);margin-bottom:2px}
+.ic-card p{font-size:11px;color:var(--t3);line-height:1.5}
+.toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(80px);background:#111;color:#fff;padding:12px 22px;border-radius:40px;font-size:13px;font-weight:600;font-family:var(--fb);display:flex;align-items:center;gap:8px;z-index:9999;transition:transform .3s cubic-bezier(.34,1.56,.64,1),opacity .3s;opacity:0;pointer-events:none;white-space:nowrap;box-shadow:0 8px 28px rgba(0,0,0,.3)}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+.toast svg{width:15px;height:15px;stroke:var(--mint);stroke-width:2.5;fill:none}
+.page-footer{background:#fff;border-top:1px solid var(--border);padding:13px 5%;text-align:center}
+.page-footer p{font-size:11.5px;color:var(--t3)}
+.page-footer a{color:var(--sky);font-weight:600;text-decoration:none}
+
+/* Launch panel */
+.launch-panel{padding:24px;display:none}
+.airline-box{border-radius:var(--rlg);padding:16px 18px;margin-bottom:18px;display:flex;align-items:center;gap:14px}
+.ab-code{width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-size:12px;font-weight:900;color:#fff;flex-shrink:0;border:1.5px solid rgba(255,255,255,.2);background:rgba(255,255,255,.15)}
+.ab-info h4{font-size:15px;font-weight:800;color:#fff;font-family:var(--fd);margin-bottom:2px}
+.ab-info p{font-size:12px;color:rgba(255,255,255,.6)}
+.cred-cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}
+.cred-card{background:var(--off);border:1.5px solid var(--border);border-radius:var(--rlg);padding:14px 16px}
+.cred-label{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.1em;color:var(--t3);margin-bottom:5px}
+.cred-value{font-family:var(--fd);font-size:22px;font-weight:900;color:var(--text);letter-spacing:.05em;margin-bottom:10px}
+.copy-btn{display:flex;align-items:center;gap:6px;padding:7px 14px;border:1.5px solid var(--border);border-radius:40px;background:#fff;font-family:var(--fb);font-size:12px;font-weight:700;color:var(--t2);cursor:pointer;transition:all .18s;width:100%;justify-content:center}
+.copy-btn:hover{border-color:var(--sky);color:var(--sky);background:var(--sky-l)}
+.copy-btn.copied{border-color:var(--mint);color:var(--mint);background:var(--mint-l)}
+.copy-btn svg{width:13px;height:13px;stroke:currentColor;stroke-width:2;fill:none}
+.steps-guide{background:var(--off);border:1.5px solid var(--border);border-radius:var(--rlg);padding:16px 18px;margin-bottom:18px}
+.sg-title{font-size:12px;font-weight:800;color:var(--t2);text-transform:uppercase;letter-spacing:.08em;margin-bottom:12px}
+.sg-step{display:flex;align-items:flex-start;gap:10px;padding:7px 0;border-bottom:1px solid var(--border)}
+.sg-step:last-child{border-bottom:none;padding-bottom:0}
+.sg-step:first-child{padding-top:0}
+.sg-num{width:22px;height:22px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;color:#fff;margin-top:1px}
+.sg-text strong{display:block;font-size:13px;font-weight:700;color:var(--text);margin-bottom:1px}
+.sg-text span{font-size:12px;color:var(--t2)}
+.chip{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:40px;font-size:11px;font-weight:700;cursor:pointer}
+.chip-pnr{background:var(--sky-l);color:var(--sky-d);border:1px solid rgba(14,165,233,.2)}
+.chip-ln{background:var(--mint-l);color:#065F46;border:1px solid rgba(16,185,129,.2)}
+.btn-open{width:100%;padding:16px;border:none;border-radius:var(--rmd);color:#fff;font-family:var(--fd);font-size:16px;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:all .22s;margin-bottom:10px;letter-spacing:-.2px;text-decoration:none}
+.btn-open:hover{transform:translateY(-2px)}
+.btn-open svg{width:16px;height:16px;stroke:#fff;stroke-width:2.5;fill:none}
+.btn-back{width:100%;padding:11px;border:2px solid var(--border);border-radius:var(--rmd);background:transparent;color:var(--t2);font-family:var(--fb);font-size:13px;font-weight:600;cursor:pointer;transition:all .18s;text-align:center;text-decoration:none;display:block}
+.btn-back:hover{border-color:var(--sky);color:var(--sky)}
+.secure-note{display:flex;align-items:center;gap:7px;justify-content:center;margin-top:12px;padding:8px 14px;background:var(--mint-l);border-radius:40px;font-size:11.5px;font-weight:700;color:#065F46}
+.secure-note svg{width:12px;height:12px;stroke:#059669;stroke-width:2.5;fill:none}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.fade-up{animation:fadeUp .3s ease both}
+@media(max-width:960px){.main-grid{grid-template-columns:1fr}.airline-panel{position:static}.airline-list{display:grid;grid-template-columns:repeat(2,1fr);gap:5px;padding:8px}.airline-item{margin-bottom:0}.info-row{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.fields{grid-template-columns:1fr}.cred-cards{grid-template-columns:1fr}.airline-list{grid-template-columns:1fr}.info-row{grid-template-columns:1fr}.hero h1{font-size:26px}.airline-header{flex-direction:column;align-items:flex-start;gap:12px}.ahr-deco{display:none}.sl{display:none}}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="logo">Sky<em>Roam</em></div>
+  <div class="live-badge"><span class="ld"></span><span>5 Airlines · Live</span></div>
+</header>
+
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-eyebrow">✈ India LCC Web Check-in Hub</div>
+    <h1>Check In for <span class="grad">Any Indian LCC</span><br>From One Screen</h1>
+    <p>Select airline, enter PNR &amp; last name — we redirect you to the official check-in page with one-click copy.</p>
+  </div>
+  <div style="height:12px"></div>
+  <div class="tech-notice">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+    <p><strong>How this works:</strong> Indian airline check-in pages use JavaScript SPAs that block external pre-fill. We open the official page and give one-click copy buttons for your PNR &amp; last name.</p>
+  </div>
+</section>
+
+<main class="main-grid">
+
+  <!-- AIRLINE PANEL -->
+  <aside class="airline-panel">
+    <div class="ap-head"><h3>Select Airline</h3><p>Click to load check-in form</p></div>
+    <ul class="airline-list" id="airlineList"></ul>
+  </aside>
+
+  <!-- RIGHT PANEL -->
+  <section class="right-panel">
+    <div class="airline-header fade-up" id="airlineHdr"></div>
+    <div class="window-bar">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      <p id="windowTxt"></p>
+    </div>
+
+    <div class="form-card">
+      <div class="form-card-head">
+        <div class="steps">
+          <div class="stp active" id="s1"><div class="sn">1</div><div class="sl">Enter Details</div></div>
+          <div class="sline" id="sl1"></div>
+          <div class="stp" id="s2"><div class="sn">2</div><div class="sl">Verify</div></div>
+          <div class="sline" id="sl2"></div>
+          <div class="stp" id="s3"><div class="sn">3</div><div class="sl">Open &amp; Paste</div></div>
+        </div>
+      </div>
+
+      <!-- FORM -->
+      <div class="form-body" id="formView">
+        <div class="fb-title">Your Booking Details</div>
+        <div class="fb-sub">Auto-uppercased · Validated client-side (server-validated in .NET)</div>
+        <div class="fields">
+          <div class="fld">
+            <label class="fld-label">PNR / Booking Reference</label>
+            <div class="fw">
+              <input class="fld-input" type="text" id="PNR" placeholder="e.g. ABC123" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" oninput="vPNR(this)"/>
+              <div class="fi"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg></div>
+            </div>
+            <div class="fhint" id="pnrHint">5–8 char alphanumeric on your e-ticket</div>
+            <div class="ppills">
+              <span class="pp" onclick="fillSample('PNR','ABC123')">ABC123</span>
+              <span class="pp" onclick="fillSample('PNR','X7K9M2')">X7K9M2</span>
+            </div>
+          </div>
+          <div class="fld">
+            <label class="fld-label">Passenger Last Name</label>
+            <div class="fw">
+              <input class="fld-input" type="text" id="LastName" placeholder="e.g. SHARMA" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false" oninput="vLN(this)"/>
+              <div class="fi"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
+            </div>
+            <div class="fhint" id="lnHint">Surname exactly as on ID / ticket</div>
+          </div>
+        </div>
+        <button class="btn-go" id="goBtn" onclick="handleGo()">
+          <svg viewBox="0 0 24 24"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 00-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg>
+          <span id="goBtnTxt">Continue to IndiGo Check-in</span>
+        </button>
+        <div class="disc">
+          <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          <p>Redirects to <strong id="discAirline">IndiGo</strong>'s official website only. SkyRoam does not store credentials. &nbsp;<a id="directLnk" href="https://www.goindigo.in/web-check-in.html" target="_blank" rel="noopener">Go directly →</a></p>
+        </div>
+      </div>
+
+      <!-- LAUNCH PANEL -->
+      <div class="launch-panel" id="launchPanel">
+        <div class="airline-box" id="launchAirlineBox"></div>
+        <div class="cred-cards">
+          <div class="cred-card">
+            <div class="cred-label">PNR / Booking Ref</div>
+            <div class="cred-value" id="credPNR">—</div>
+            <button class="copy-btn" id="copyPNRBtn" onclick="copyText(document.getElementById('credPNR').textContent, this,'PNR')">
+              <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>Copy PNR
+            </button>
+          </div>
+          <div class="cred-card">
+            <div class="cred-label">Last Name</div>
+            <div class="cred-value" id="credLN" style="font-size:18px">—</div>
+            <button class="copy-btn" id="copyLNBtn" onclick="copyText(document.getElementById('credLN').textContent, this,'Last Name')">
+              <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>Copy Name
+            </button>
+          </div>
+        </div>
+        <div class="steps-guide">
+          <div class="sg-title">📋 3 Steps to Complete Check-in</div>
+          <div class="sg-step">
+            <div class="sg-num" style="background:var(--sky)">1</div>
+            <div class="sg-text"><strong>Click "Open Airline Check-in" below</strong><span>Official airline check-in page opens in new tab</span></div>
+          </div>
+          <div class="sg-step">
+            <div class="sg-num" style="background:var(--amber)">2</div>
+            <div class="sg-text">
+              <strong>Paste credentials into the form</strong>
+              <span>PNR <span class="chip chip-pnr" id="guideChipPNR" onclick="copyText(document.getElementById('credPNR').textContent,this,'PNR')">📋 —</span> &nbsp; Last Name <span class="chip chip-ln" id="guideChipLN" onclick="copyText(document.getElementById('credLN').textContent,this,'Last Name')">📋 —</span></span>
+            </div>
+          </div>
+          <div class="sg-step">
+            <div class="sg-num" style="background:var(--mint)">3</div>
+            <div class="sg-text"><strong>Select seat &amp; download boarding pass</strong><span>Complete check-in on the airline site</span></div>
+          </div>
+        </div>
+        <button class="btn-open" id="openBtn" onclick="openAirline()">
+          <svg viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          Open <span id="openBtnName">Airline</span> Check-in Page
+        </button>
+        <button class="btn-back" onclick="resetForm()">← Try Different Details</button>
+        <div class="secure-note">
+          <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          Opens official airline website only
+        </div>
+      </div>
+    </div>
+
+    <div class="info-row">
+      <div class="ic-card"><div class="ic-em">🪑</div><div><h4>Seat Selection</h4><p>Pick window, aisle or extra legroom on the airline's site.</p></div></div>
+      <div class="ic-card"><div class="ic-em">📱</div><div><h4>Mobile Boarding Pass</h4><p>Boarding pass sent to WhatsApp or email instantly.</p></div></div>
+      <div class="ic-card"><div class="ic-em">🧳</div><div><h4>Add Baggage</h4><p>Add allowance during check-in — cheaper than airport.</p></div></div>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="toast">
+  <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+  <span id="toastMsg">Copied!</span>
+</div>
+
+<footer class="page-footer">
+  <p>SkyRoam opens each airline's official website. We do not perform check-in on your behalf. &nbsp;·&nbsp; <a href="#">Privacy</a> &nbsp;·&nbsp; <a href="#">Support</a></p>
+</footer>
+
+<script>
+'use strict';
+const AIRLINES=[
+  {id:'indigo',code:'6E',name:'IndiGo',iata:'6E',tagline:"India's largest airline · 55% market share",bg:'linear-gradient(135deg,#1A1F71,#1e3a8a 60%,#00A0C6)',accent:'#1A1F71',lightBg:'#EEF0FF',deco:'✈',dom:'48 hrs – 60 mins',intl:'24 hrs – 75 mins',url:'https://www.goindigo.in/web-check-in.html',tags:['Domestic','International','Smart Check-in']},
+  {id:'spicejet',code:'SG',name:'SpiceJet',iata:'SG',tagline:"India's favourite low-cost · Domestic & International",bg:'linear-gradient(135deg,#B91C1C,#DC2626 60%,#F97316)',accent:'#B91C1C',lightBg:'#FEF2F2',deco:'🌶',dom:'48 hrs – 60 mins',intl:'48 hrs – 60 mins',url:'https://book.spicejet.com/searchwebcheckin.aspx',tags:['Domestic','International']},
+  {id:'akasa',code:'QP',name:'Akasa Air',iata:'QP',tagline:'Newest Indian LCC · Modern fleet & punctual',bg:'linear-gradient(135deg,#F97316,#FBBF24 70%,#EF4444)',accent:'#EA6C00',lightBg:'#FFF7ED',deco:'🦅',dom:'48 hrs – 60 mins',intl:'48 hrs – 60 mins',url:'https://www.akasaair.com/check-in',tags:['Domestic','International','Seat Selection']},
+  {id:'aiexpress',code:'IX',name:'Air India Express',iata:'IX',tagline:'Tata Group LCC · Strong Gulf & SE Asia routes',bg:'linear-gradient(135deg,#7C0A02,#B91C1C 55%,#DC2626)',accent:'#991B1B',lightBg:'#FEF2F2',deco:'🇮🇳',dom:'48 hrs – 75 mins',intl:'24 hrs – 75 mins',url:'https://www.airindiaexpress.com/en-in/web-checkin',tags:['Domestic','International','Gulf Routes']},
+  {id:'starair',code:'S5',name:'Star Air',iata:'S5',tagline:'Regional LCC · Tier-2 & Tier-3 city connectivity',bg:'linear-gradient(135deg,#1D4ED8,#2563EB 55%,#0EA5E9)',accent:'#1D4ED8',lightBg:'#EFF6FF',deco:'⭐',dom:'48 hrs – 60 mins',intl:'N/A',url:'https://www.starair.in/web-check-in',tags:['Domestic','Regional Routes']}
+];
+let curr=AIRLINES[0],pnrOk=false,lnOk=false,curPNR='',curLN='';
+
+function renderList(){
+  const l=document.getElementById('airlineList');
+  l.innerHTML=AIRLINES.map(a=>`
+    <li class="airline-item${a.id===curr.id?' active':''}" onclick="selectAirline('${a.id}')"
+        style="${a.id===curr.id?`color:${a.accent};border-color:${a.accent};background:${a.lightBg}`:''}">
+      <div class="ai-code" style="background:${a.bg}">${a.code}</div>
+      <div class="ai-info">
+        <div class="ai-name">${a.name}</div>
+        <div class="ai-meta">${a.iata} · 6-char PNR</div>
+        <div class="ai-window" style="color:${a.accent}">🕐 Dom: ${a.dom}</div>
+      </div><span class="ai-arr">›</span>
+    </li>`).join('');
+}
+function applyAirline(a){
+  document.getElementById('airlineHdr').style.background=a.bg;
+  document.getElementById('airlineHdr').innerHTML=`
+    <div class="ahr-glyph">${a.code}</div>
+    <div class="ahr-info">
+      <h2>${a.name}</h2><p>${a.tagline}</p>
+      <div class="ahr-tags">${a.tags.map(t=>`<span class="ahr-tag">${t}</span>`).join('')}</div>
+    </div><div class="ahr-deco">${a.deco}</div>`;
+  const intlStr=a.intl==='N/A'?'':`&nbsp;|&nbsp;<strong>International:</strong> ${a.intl} before departure`;
+  document.getElementById('windowTxt').innerHTML=`<strong>Check-in Window — Domestic:</strong> ${a.dom}${intlStr}`;
+  document.getElementById('discAirline').textContent=a.name;
+  document.getElementById('directLnk').href=a.url;
+  const gb=document.getElementById('goBtn');
+  gb.style.background=a.bg;gb.style.boxShadow='0 6px 20px rgba(0,0,0,.18)';
+  document.getElementById('goBtnTxt').textContent=`Continue to ${a.name} Check-in`;
+  document.getElementById('openBtnName').textContent=a.name;
+  const ob=document.getElementById('openBtn');ob.style.background=a.bg;ob.style.boxShadow='0 6px 20px rgba(0,0,0,.18)';
+  document.getElementById('launchAirlineBox').style.background=a.bg;
+  document.getElementById('launchAirlineBox').innerHTML=`<div class="ab-code">${a.code}</div><div class="ab-info"><h4>${a.name}</h4><p>${a.tagline}</p></div>`;
+}
+function selectAirline(id){curr=AIRLINES.find(a=>a.id===id);resetForm(true);renderList();applyAirline(curr);}
+function vPNR(inp){inp.value=inp.value.toUpperCase().replace(/[^A-Z0-9]/g,'');const h=document.getElementById('pnrHint'),v=inp.value;inp.classList.remove('ok','er');if(!v){h.className='fhint';h.textContent='5–8 char alphanumeric on your e-ticket';pnrOk=false;}else if(v.length<5){inp.classList.add('er');h.className='fhint er';h.textContent='Too short — '+v.length+'/5 min';pnrOk=false;}else{inp.classList.add('ok');h.className='fhint ok';h.textContent='✓ PNR valid';pnrOk=true;}syncBtn();}
+function vLN(inp){inp.value=inp.value.toUpperCase().replace(/[^A-Z\s\-]/g,'');const h=document.getElementById('lnHint'),v=inp.value.trim();inp.classList.remove('ok','er');if(!v){h.className='fhint';h.textContent='Surname exactly as on ID / ticket';lnOk=false;}else if(v.length<2){inp.classList.add('er');h.className='fhint er';h.textContent='Min 2 characters';lnOk=false;}else{inp.classList.add('ok');h.className='fhint ok';h.textContent='✓ Name valid';lnOk=true;}syncBtn();}
+function syncBtn(){const b=document.getElementById('goBtn');if(!b)return;b.style.opacity=(pnrOk&&lnOk)?'1':'0.45';b.style.cursor=(pnrOk&&lnOk)?'pointer':'not-allowed';}
+function fillSample(f,v){const inp=document.getElementById(f);inp.value=v;f==='PNR'?vPNR(inp):vLN(inp);}
+function handleGo(){
+  if(!pnrOk||!lnOk){showToast('Please fill in both fields correctly');return;}
+  curPNR=document.getElementById('PNR').value.trim();
+  curLN=document.getElementById('LastName').value.trim();
+  setStep(1,'done');setStep(2,'done');setStep(3,'active');
+  document.getElementById('credPNR').textContent=curPNR;
+  document.getElementById('credLN').textContent=curLN;
+  document.getElementById('guideChipPNR').innerHTML='📋 '+curPNR;
+  document.getElementById('guideChipLN').innerHTML='📋 '+curLN;
+  document.getElementById('formView').style.display='none';
+  const lp=document.getElementById('launchPanel');lp.style.display='block';lp.style.animation='fadeUp .35s ease both';
+}
+function openAirline(){
+  window.open(curr.url,'_blank','noopener,noreferrer');
+  setStep(3,'done');
+  const ob=document.getElementById('openBtn');
+  ob.innerHTML='<svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:#fff;stroke-width:2.5;fill:none"><polyline points="20 6 9 17 4 12"/></svg> '+curr.name+' Page Opened ✓';
+  ob.style.background='linear-gradient(135deg,#10B981,#059669)';
+  ob.style.boxShadow='0 6px 20px rgba(16,185,129,.35)';
+}
+async function copyText(text,btn,label){
+  try{await navigator.clipboard.writeText(text);}catch{const ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);}
+  const orig=btn.innerHTML;btn.classList.add('copied');btn.innerHTML='<svg viewBox="0 0 24 24" style="width:13px;height:13px;stroke:currentColor;stroke-width:2;fill:none"><polyline points="20 6 9 17 4 12"/></svg> Copied!';
+  showToast(label+' "'+text+'" copied to clipboard');
+  setTimeout(()=>{btn.classList.remove('copied');btn.innerHTML=orig;},2200);
+}
+let _tt;
+function showToast(msg){const t=document.getElementById('toast');document.getElementById('toastMsg').textContent=msg;t.classList.add('show');clearTimeout(_tt);_tt=setTimeout(()=>t.classList.remove('show'),2600);}
+function resetForm(silent){
+  pnrOk=false;lnOk=false;curPNR='';curLN='';
+  ['PNR','LastName'].forEach(id=>{const e=document.getElementById(id);if(e){e.value='';e.classList.remove('ok','er');}});
+  document.getElementById('pnrHint').className='fhint';document.getElementById('pnrHint').textContent='5–8 char alphanumeric on your e-ticket';
+  document.getElementById('lnHint').className='fhint';document.getElementById('lnHint').textContent='Surname exactly as on ID / ticket';
+  document.getElementById('formView').style.display='block';
+  document.getElementById('launchPanel').style.display='none';
+  [1,2,3].forEach((n,i)=>setStep(n,i===0?'active':''));
+  document.getElementById('sl1').className='sline';document.getElementById('sl2').className='sline';
+  syncBtn();if(!silent)applyAirline(curr);
+}
+function setStep(n,state){
+  const el=document.getElementById('s'+n);el.className='stp'+(state?' '+state:'');
+  const num=el.querySelector('.sn');if(state==='done'){num.textContent='✓';if(n<3)document.getElementById('sl'+n).className='sline done';}else num.textContent=n;
+}
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&pnrOk&&lnOk)handleGo();});
+renderList();applyAirline(curr);syncBtn();
+</script>
+</body>
+</html>
